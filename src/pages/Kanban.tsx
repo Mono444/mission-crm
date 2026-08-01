@@ -1,0 +1,202 @@
+import { useState } from 'react'
+import { useAppState } from '@/state/AppStateContext'
+import type { KanbanColumn } from '@/types'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
+import { formatDate } from '@/lib/date'
+import { Plus, X } from 'lucide-react'
+
+const COLUMNS: KanbanColumn[] = ['Idea', 'Script', 'Shoot', 'Edit', 'Upload']
+
+function tagOptions(state: ReturnType<typeof useAppState>['state']) {
+  return [
+    ...state.themePages.map((p) => ({ value: p.id, label: p.name, color: p.color })),
+    { value: 'personal', label: 'Personal Brand', color: '#64748b' },
+    ...state.clients.map((c) => ({ value: c.id, label: c.name, color: '#64748b' })),
+  ]
+}
+
+export function Kanban() {
+  const { state, update } = useAppState()
+  const options = tagOptions(state)
+  const [open, setOpen] = useState(false)
+  const [dragId, setDragId] = useState<string | null>(null)
+
+  const [form, setForm] = useState<{
+    title: string
+    column: KanbanColumn
+    tag: string
+    notes: string
+    targetDate: string
+  }>({ title: '', column: 'Idea', tag: options[0]?.value ?? '', notes: '', targetDate: '' })
+
+  function tagMeta(tag: string) {
+    return options.find((o) => o.value === tag) ?? { label: tag, color: '#64748b' }
+  }
+
+  function addCard() {
+    if (!form.title.trim()) return
+    update((d) => ({
+      ...d,
+      kanban: [
+        ...d.kanban,
+        {
+          id: crypto.randomUUID(),
+          title: form.title.trim(),
+          column: form.column,
+          tag: form.tag,
+          notes: form.notes,
+          targetDate: form.targetDate || undefined,
+        },
+      ],
+    }))
+    setForm({ title: '', column: 'Idea', tag: options[0]?.value ?? '', notes: '', targetDate: '' })
+    setOpen(false)
+  }
+
+  function moveCard(id: string, column: KanbanColumn) {
+    update((d) => ({
+      ...d,
+      kanban: d.kanban.map((c) => (c.id === id ? { ...c, column } : c)),
+    }))
+  }
+
+  function deleteCard(id: string) {
+    update((d) => ({ ...d, kanban: d.kanban.filter((c) => c.id !== id) }))
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Content Production Kanban</h1>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger render={<Button />}>
+            <Plus className="mr-1 h-4 w-4" /> Add Card
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>New Content Card</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label>Title</Label>
+                <Input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label>Column</Label>
+                  <Select value={form.column} onValueChange={(v) => setForm((f) => ({ ...f, column: v as KanbanColumn }))}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {COLUMNS.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label>Tag</Label>
+                  <Select value={form.tag} onValueChange={(v) => setForm((f) => ({ ...f, tag: String(v) }))}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {options.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>
+                          {o.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label>Target post date</Label>
+                <Input
+                  type="date"
+                  value={form.targetDate}
+                  onChange={(e) => setForm((f) => ({ ...f, targetDate: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Notes</Label>
+                <Textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
+              </div>
+              <Button className="w-full" onClick={addCard}>
+                Add Card
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-5 gap-3">
+        {COLUMNS.map((col) => (
+          <div
+            key={col}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={() => dragId && moveCard(dragId, col)}
+            className="min-h-[60vh] rounded-lg bg-muted/40 p-2"
+          >
+            <div className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {col} · {state.kanban.filter((c) => c.column === col).length}
+            </div>
+            <div className="space-y-2">
+              {state.kanban
+                .filter((c) => c.column === col)
+                .map((card) => {
+                  const meta = tagMeta(card.tag)
+                  return (
+                    <Card
+                      key={card.id}
+                      draggable
+                      onDragStart={() => setDragId(card.id)}
+                      className="cursor-grab gap-2 py-3"
+                      style={{ borderLeft: `3px solid ${meta.color}` }}
+                    >
+                      <CardContent className="space-y-1.5 px-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-sm font-medium">{card.title}</span>
+                          <button
+                            onClick={() => deleteCard(card.id)}
+                            className="text-muted-foreground hover:text-destructive"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <span
+                          className="inline-block rounded px-1.5 py-0.5 text-[10px] font-medium text-white"
+                          style={{ backgroundColor: meta.color }}
+                        >
+                          {meta.label}
+                        </span>
+                        {card.notes && <p className="text-xs text-muted-foreground">{card.notes}</p>}
+                        {card.targetDate && (
+                          <p className="text-[11px] text-muted-foreground">{formatDate(card.targetDate)}</p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  )
+                })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
