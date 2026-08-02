@@ -2,17 +2,17 @@ import type { Plugin, Connect } from 'vite'
 import type { ServerResponse } from 'node:http'
 import { readState, writeState } from './store.ts'
 
-function handleState(req: Connect.IncomingMessage, res: ServerResponse) {
+async function handleState(req: Connect.IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET') {
     res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify(readState()))
+    res.end(JSON.stringify(await readState()))
     return
   }
   if (req.method === 'PUT') {
     let body = ''
     req.on('data', (chunk) => (body += chunk))
-    req.on('end', () => {
-      writeState(JSON.parse(body))
+    req.on('end', async () => {
+      await writeState(JSON.parse(body))
       res.setHeader('Content-Type', 'application/json')
       res.end(JSON.stringify({ ok: true }))
     })
