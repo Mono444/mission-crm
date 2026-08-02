@@ -10,6 +10,10 @@ export interface PostLogEntry {
   date: string
   description: string
   reach?: number
+  likes?: number
+  comments?: number
+  shares?: number
+  saves?: number
   link?: string
 }
 
@@ -20,6 +24,7 @@ export interface ThemePage {
   status: ThemePageStatus
   color: string
   isBigBet?: boolean
+  dailyPostTarget: number
   product: {
     name: string
     price?: number
@@ -124,10 +129,21 @@ export interface StickyNote {
   createdAt: string
 }
 
+export type TransactionType = 'income' | 'expense'
+
+export interface Transaction {
+  id: string
+  date: string
+  type: TransactionType
+  amount: number
+  category: string
+  note?: string
+  linkedTo?: string
+}
+
 export interface AppState {
   missionStartDate: string
   missionLengthDays: number
-  revenueThisMonth: number
   emailListSize: number
   themePages: ThemePage[]
   clients: Client[]
@@ -137,4 +153,5 @@ export interface AppState {
   youtube: YoutubeAutomation
   priorities: DailyPriorities[]
   notes: StickyNote[]
+  transactions: Transaction[]
 }

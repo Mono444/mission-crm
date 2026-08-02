@@ -8,6 +8,10 @@ import { Label } from '@/components/ui/label'
 import { latestCount } from '@/components/shared/FollowerHistory'
 import { daysBetween, isInCurrentWeek, todayISO } from '@/lib/date'
 
+function monthKey(date: string) {
+  return date.slice(0, 7)
+}
+
 function Stat({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <Card>
@@ -44,6 +48,18 @@ export function Dashboard() {
   const styleMakePct = styleMake
     ? Math.round((styleMake.checklist.filter((i) => i.done).length / styleMake.checklist.length) * 100)
     : 0
+
+  const today = todayISO()
+  const thisMonthTxns = state.transactions.filter((t) => monthKey(t.date) === monthKey(today))
+  const monthIncome = thisMonthTxns.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0)
+  const monthExpense = thisMonthTxns.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
+
+  const reelsToday = state.themePages.map((p) => ({
+    page: p,
+    postedToday: p.posts.filter((post) => post.date === today).length,
+  }))
+  const totalPostedToday = reelsToday.reduce((sum, r) => sum + r.postedToday, 0)
+  const totalTargetToday = state.themePages.reduce((sum, p) => sum + p.dailyPostTarget, 0)
 
   return (
     <div className="space-y-6">
@@ -95,22 +111,26 @@ export function Dashboard() {
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle>Manual Inputs</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Finance This Month</CardTitle>
+            <Link to="/finance" className="text-sm text-muted-foreground hover:underline">
+              Ledger →
+            </Link>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="space-y-1">
-              <Label htmlFor="revenue">Revenue this month (₹)</Label>
-              <Input
-                id="revenue"
-                type="number"
-                value={state.revenueThisMonth}
-                onChange={(e) =>
-                  update((d) => ({ ...d, revenueThisMonth: Number(e.target.value) || 0 }))
-                }
-              />
+          <CardContent className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Income</span>
+              <span className="font-medium text-green-500">₹{monthIncome.toLocaleString()}</span>
             </div>
-            <div className="space-y-1">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Expenses</span>
+              <span className="font-medium text-red-500">₹{monthExpense.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between border-t pt-2 text-sm">
+              <span className="text-muted-foreground">Net</span>
+              <span className="font-semibold">₹{(monthIncome - monthExpense).toLocaleString()}</span>
+            </div>
+            <div className="space-y-1 pt-2">
               <Label htmlFor="email-list">Email list size</Label>
               <Input
                 id="email-list"
@@ -122,6 +142,30 @@ export function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>
+            Reels Posted Today · {totalPostedToday} / {totalTargetToday}
+          </CardTitle>
+          <Link to="/reels" className="text-sm text-muted-foreground hover:underline">
+            Full report →
+          </Link>
+        </CardHeader>
+        <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {reelsToday.map(({ page, postedToday }) => (
+            <div key={page.id} className="flex items-center justify-between rounded-md border p-2.5">
+              <span className="flex items-center gap-2 text-sm font-medium">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: page.color }} />
+                {page.name}
+              </span>
+              <Badge variant={postedToday >= page.dailyPostTarget ? 'default' : 'secondary'}>
+                {postedToday} / {page.dailyPostTarget}
+              </Badge>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">

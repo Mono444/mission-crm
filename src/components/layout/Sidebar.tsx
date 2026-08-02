@@ -10,6 +10,8 @@ import {
   Radio,
   StickyNote,
   SquarePlay,
+  IndianRupee,
+  Film,
 } from 'lucide-react'
 
 const navItemClass = ({ isActive }: { isActive: boolean }) =>
@@ -32,6 +34,9 @@ export function Sidebar() {
         <div className="space-y-0.5">
           <NavLink to="/" end className={navItemClass}>
             <LayoutDashboard className="h-4 w-4" /> Dashboard
+          </NavLink>
+          <NavLink to="/finance" className={navItemClass}>
+            <IndianRupee className="h-4 w-4" /> Finance
           </NavLink>
         </div>
 
@@ -79,6 +84,9 @@ export function Sidebar() {
         </div>
 
         <div className="space-y-0.5">
+          <NavLink to="/reels" className={navItemClass}>
+            <Film className="h-4 w-4" /> Reels Report
+          </NavLink>
           <NavLink to="/kanban" className={navItemClass}>
             <KanbanSquare className="h-4 w-4" /> Content Kanban
           </NavLink>

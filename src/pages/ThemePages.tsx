@@ -28,6 +28,7 @@ export function ThemePages() {
           niche: '',
           status: 'Planning',
           color: PALETTE[d.themePages.length % PALETTE.length],
+          dailyPostTarget: 1,
           product: { name: '', launched: false },
           followers: [{ date: todayISO(), count: 0 }],
           posts: [],

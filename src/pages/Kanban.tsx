@@ -111,7 +111,11 @@ export function Kanban() {
                 </div>
                 <div className="space-y-1">
                   <Label>Tag</Label>
-                  <Select value={form.tag} onValueChange={(v) => setForm((f) => ({ ...f, tag: String(v) }))}>
+                  <Select
+                    value={form.tag}
+                    onValueChange={(v) => setForm((f) => ({ ...f, tag: String(v) }))}
+                    items={Object.fromEntries(options.map((o) => [o.value, o.label]))}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>

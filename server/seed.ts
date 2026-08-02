@@ -22,7 +22,6 @@ export function buildInitialState(): AppState {
   return {
     missionStartDate: today,
     missionLengthDays: 153,
-    revenueThisMonth: 0,
     emailListSize: 0,
     themePages: [
       {
@@ -31,6 +30,7 @@ export function buildInitialState(): AppState {
         niche: 'Luxury lifestyle clips, cinematic edits, premium aesthetic',
         status: 'Planning',
         color: '#d4af37',
+        dailyPostTarget: 1,
         product: { name: 'Luxury B-Roll Pack', launched: false },
         followers: [{ date: today, count: 0 }],
         posts: [],
@@ -42,6 +42,7 @@ export function buildInitialState(): AppState {
         niche: 'Educational B-roll, study edits, productivity visuals',
         status: 'Planning',
         color: '#3b82f6',
+        dailyPostTarget: 1,
         product: { name: 'Educational Clip Bundle', launched: false },
         followers: [{ date: today, count: 0 }],
         posts: [],
@@ -53,6 +54,7 @@ export function buildInitialState(): AppState {
         niche: 'Marketing, digital products, beginner case studies, organic growth',
         status: 'Planning',
         color: '#22c55e',
+        dailyPostTarget: 1,
         product: { name: 'Zero to ₹10K Sales Guide', platform: 'Whop', launched: false },
         followers: [{ date: today, count: 0 }],
         posts: [],
@@ -65,6 +67,7 @@ export function buildInitialState(): AppState {
         status: 'Planning',
         color: '#f97316',
         isBigBet: true,
+        dailyPostTarget: 2,
         product: {
           name: 'Habit Tracker',
           launched: false,
@@ -80,6 +83,7 @@ export function buildInitialState(): AppState {
         niche: 'Faceless videos, selling digital products, skill monetization',
         status: 'Planning',
         color: '#ec4899',
+        dailyPostTarget: 1,
         product: { name: 'Skill Wallet Guide', launched: false },
         followers: [{ date: today, count: 0 }],
         posts: [],
@@ -153,5 +157,16 @@ export function buildInitialState(): AppState {
     },
     priorities: [],
     notes: [],
+    transactions: [
+      {
+        id: crypto.randomUUID(),
+        date: today,
+        type: 'income',
+        amount: 4000,
+        category: 'Client advance',
+        note: 'Omnly advance',
+        linkedTo: 'omnly',
+      },
+    ],
   }
 }

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useParams, Navigate, Link } from 'react-router-dom'
 import { useAppState } from '@/state/AppStateContext'
 import type { ThemePage, ThemePageStatus } from '@/types'
@@ -6,13 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { FollowerHistory } from '@/components/shared/FollowerHistory'
-import { formatDate, todayISO } from '@/lib/date'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ReelForm, ReelTable } from '@/components/shared/ReelLog'
+import { ArrowLeft } from 'lucide-react'
 
 const STATUSES: ThemePageStatus[] = ['Planning', 'Posting', 'Stable', 'Automated']
 
@@ -20,9 +18,6 @@ export function ThemePageDetail() {
   const { id } = useParams()
   const { state, update } = useAppState()
   const found = state.themePages.find((p) => p.id === id)
-  const [postDesc, setPostDesc] = useState('')
-  const [postReach, setPostReach] = useState('')
-  const [postLink, setPostLink] = useState('')
 
   if (!found) return <Navigate to="/theme-pages" replace />
   const page = found
@@ -77,6 +72,16 @@ export function ThemePageDetail() {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="space-y-1">
+            <Label>Daily post target (reels/day)</Label>
+            <Input
+              type="number"
+              min={0}
+              className="w-24"
+              value={page.dailyPostTarget}
+              onChange={(e) => patch({ dailyPostTarget: Number(e.target.value) || 0 })}
+            />
           </div>
         </CardContent>
       </Card>
@@ -139,61 +144,11 @@ export function ThemePageDetail() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Post Log</CardTitle>
+          <CardTitle>Reel / Post Log</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="grid gap-2 sm:grid-cols-[1fr_100px_1fr_auto]">
-            <Input placeholder="Post description" value={postDesc} onChange={(e) => setPostDesc(e.target.value)} />
-            <Input
-              placeholder="Reach"
-              type="number"
-              value={postReach}
-              onChange={(e) => setPostReach(e.target.value)}
-            />
-            <Input placeholder="Link (optional)" value={postLink} onChange={(e) => setPostLink(e.target.value)} />
-            <Button
-              onClick={() => {
-                if (!postDesc.trim()) return
-                patch({
-                  posts: [
-                    {
-                      id: crypto.randomUUID(),
-                      date: todayISO(),
-                      description: postDesc.trim(),
-                      reach: postReach ? Number(postReach) : undefined,
-                      link: postLink || undefined,
-                    },
-                    ...page.posts,
-                  ],
-                })
-                setPostDesc('')
-                setPostReach('')
-                setPostLink('')
-              }}
-            >
-              <Plus className="h-4 w-4" />
-            </Button>
-          </div>
-
-          <div className="space-y-2">
-            {page.posts.length === 0 && <p className="text-sm text-muted-foreground">No posts logged yet.</p>}
-            {page.posts.map((post) => (
-              <div key={post.id} className="rounded-md border p-2.5 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">{post.description}</span>
-                  <span className="text-xs text-muted-foreground">{formatDate(post.date)}</span>
-                </div>
-                <div className="mt-1 flex gap-3 text-xs text-muted-foreground">
-                  {post.reach !== undefined && <span>{post.reach.toLocaleString()} reach</span>}
-                  {post.link && (
-                    <a href={post.link} target="_blank" rel="noreferrer" className="underline">
-                      link
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+          <ReelForm onSubmit={(_, entry) => patch({ posts: [entry, ...page.posts] })} />
+          <ReelTable rows={page.posts} />
         </CardContent>
       </Card>
 
