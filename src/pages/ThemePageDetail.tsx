@@ -95,7 +95,7 @@ export function ThemePageDetail() {
             <Label>Product name</Label>
             <Input value={page.product.name} onChange={(e) => patchProduct({ name: e.target.value })} />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
               <Label>Price (₹)</Label>
               <Input

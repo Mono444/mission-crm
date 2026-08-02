@@ -93,7 +93,7 @@ export function Kanban() {
                 <Label>Title</Label>
                 <Input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
                   <Label>Column</Label>
                   <Select value={form.column} onValueChange={(v) => setForm((f) => ({ ...f, column: v as KanbanColumn }))}>
@@ -149,13 +149,13 @@ export function Kanban() {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-5 gap-3">
+      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-5 md:overflow-visible">
         {COLUMNS.map((col) => (
           <div
             key={col}
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => dragId && moveCard(dragId, col)}
-            className="min-h-[60vh] rounded-lg bg-muted/40 p-2"
+            className="min-h-[60vh] w-[80vw] shrink-0 snap-start rounded-lg bg-muted/40 p-2 sm:w-72 md:w-auto"
           >
             <div className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {col} · {state.kanban.filter((c) => c.column === col).length}

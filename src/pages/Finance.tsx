@@ -104,7 +104,7 @@ export function Finance() {
           <CardTitle>Log Transaction</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             <Select
               value={type}
@@ -120,11 +120,11 @@ export function Finance() {
               </SelectContent>
             </Select>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Input type="number" placeholder="Amount (₹)" value={amount} onChange={(e) => setAmount(e.target.value)} />
             <Input placeholder="Category (e.g. Client payment, Ad spend)" value={category} onChange={(e) => setCategory(e.target.value)} />
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Select
               value={linkedTo}
               onValueChange={(v) => setLinkedTo(String(v ?? 'none'))}

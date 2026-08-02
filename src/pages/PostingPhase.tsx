@@ -85,12 +85,12 @@ export function PostingPhase() {
             {state.themePages.map((page) => {
               const log = pp.dailyLogs.find((l) => l.pageId === page.id && l.date === today)
               return (
-                <div key={page.id} className="grid grid-cols-[1fr_auto_100px_1fr] items-center gap-2 rounded-md border p-2.5">
+                <div key={page.id} className="grid grid-cols-2 items-center gap-2 rounded-md border p-2.5 sm:grid-cols-[1fr_auto_100px_1fr]">
                   <div className="flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: page.color }} />
                     <span className="text-sm font-medium">{page.name}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-end gap-2 sm:justify-start">
                     <span className="text-xs text-muted-foreground">Posted?</span>
                     <Switch
                       checked={log?.posted ?? false}

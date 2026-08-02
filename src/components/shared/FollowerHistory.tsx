@@ -39,8 +39,8 @@ export function FollowerHistory({
           followers {growth !== 0 && `(${growth > 0 ? '+' : ''}${growth} since start)`}
         </span>
       </div>
-      <div className="flex gap-2">
-        <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-40" />
+      <div className="flex flex-wrap gap-2">
+        <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-40 flex-1 min-w-[140px]" />
         <Input
           type="number"
           placeholder="Count"

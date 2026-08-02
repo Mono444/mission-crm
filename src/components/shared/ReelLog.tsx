@@ -86,7 +86,7 @@ export function ReelForm({
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {METRIC_FIELDS.map(({ key, label }) => (
           <Input
             key={key}
