@@ -83,6 +83,17 @@ export function ThemePageDetail() {
               onChange={(e) => patch({ dailyPostTarget: Number(e.target.value) || 0 })}
             />
           </div>
+          <div className="space-y-1">
+            <Label>Instagram handle</Label>
+            <Input
+              placeholder="username (no @)"
+              value={page.instagramHandle ?? ''}
+              onChange={(e) => patch({ instagramHandle: e.target.value.replace(/^@/, '') || undefined })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Set this once the account is live to include it in the daily automated follower sync.
+            </p>
+          </div>
         </CardContent>
       </Card>
 

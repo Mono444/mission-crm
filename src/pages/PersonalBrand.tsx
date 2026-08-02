@@ -3,6 +3,7 @@ import { useAppState } from '@/state/AppStateContext'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { FollowerHistory, latestCount } from '@/components/shared/FollowerHistory'
@@ -57,7 +58,23 @@ export function PersonalBrand() {
         <CardHeader>
           <CardTitle>Follower Log</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <div className="space-y-1">
+            <Label>Instagram handle</Label>
+            <Input
+              placeholder="username (no @)"
+              value={pb.instagramHandle ?? ''}
+              onChange={(e) =>
+                update((d) => ({
+                  ...d,
+                  personalBrand: {
+                    ...d.personalBrand,
+                    instagramHandle: e.target.value.replace(/^@/, '') || undefined,
+                  },
+                }))
+              }
+            />
+          </div>
           <FollowerHistory
             entries={pb.followers}
             onAdd={(entry) =>

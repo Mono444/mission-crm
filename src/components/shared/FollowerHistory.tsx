@@ -52,7 +52,7 @@ export function FollowerHistory({
           size="sm"
           onClick={() => {
             if (count === '') return
-            onAdd({ date, count: Number(count) })
+            onAdd({ date, count: Number(count), source: 'manual' })
             setCount('')
           }}
         >
@@ -65,7 +65,10 @@ export function FollowerHistory({
             <tbody>
               {sorted.map((e, i) => (
                 <tr key={i} className="border-b last:border-0">
-                  <td className="px-3 py-1.5 text-muted-foreground">{formatDate(e.date)}</td>
+                  <td className="px-3 py-1.5 text-muted-foreground">
+                    {formatDate(e.date)}
+                    {e.source === 'apify' && <span className="ml-1.5 text-[10px] uppercase text-primary">auto</span>}
+                  </td>
                   <td className="px-3 py-1.5 text-right font-medium">{e.count.toLocaleString()}</td>
                 </tr>
               ))}

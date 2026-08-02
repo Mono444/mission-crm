@@ -3,6 +3,7 @@ export type ThemePageStatus = 'Planning' | 'Posting' | 'Stable' | 'Automated'
 export interface FollowerEntry {
   date: string
   count: number
+  source?: 'manual' | 'apify'
 }
 
 export interface PostLogEntry {
@@ -25,6 +26,7 @@ export interface ThemePage {
   color: string
   isBigBet?: boolean
   dailyPostTarget: number
+  instagramHandle?: string
   product: {
     name: string
     price?: number
@@ -72,6 +74,7 @@ export interface PersonalBrand {
   goal: number
   deadline: string
   pillars: ContentPillar[]
+  instagramHandle?: string
 }
 
 export interface DailyPostLog {
