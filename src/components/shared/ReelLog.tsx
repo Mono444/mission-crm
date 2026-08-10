@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { formatDate, todayISO } from '@/lib/date'
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 
 export interface PageOption {
   value: string
@@ -13,6 +13,7 @@ export interface PageOption {
 }
 
 export interface ReelRow extends PostLogEntry {
+  pageId?: string
   pageName?: string
   pageColor?: string
 }
@@ -107,10 +108,22 @@ export function ReelForm({
   )
 }
 
-export function ReelTable({ rows }: { rows: ReelRow[] }) {
+export function ReelTable({ rows, onDelete }: { rows: ReelRow[]; onDelete?: (row: ReelRow) => void }) {
   if (rows.length === 0) {
     return <p className="text-sm text-muted-foreground">No reels logged yet.</p>
   }
+
+  const showPage = rows.some((r) => r.pageName)
+  const totals = rows.reduce(
+    (acc, r) => ({
+      reach: acc.reach + (r.reach ?? 0),
+      likes: acc.likes + (r.likes ?? 0),
+      comments: acc.comments + (r.comments ?? 0),
+      shares: acc.shares + (r.shares ?? 0),
+      saves: acc.saves + (r.saves ?? 0),
+    }),
+    { reach: 0, likes: 0, comments: 0, shares: 0, saves: 0 },
+  )
 
   return (
     <div className="overflow-x-auto rounded-md border">
@@ -118,7 +131,7 @@ export function ReelTable({ rows }: { rows: ReelRow[] }) {
         <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
           <tr>
             <th className="px-2.5 py-1.5">Date</th>
-            {rows.some((r) => r.pageName) && <th className="px-2.5 py-1.5">Page</th>}
+            {showPage && <th className="px-2.5 py-1.5">Page</th>}
             <th className="px-2.5 py-1.5">Reel</th>
             <th className="px-2.5 py-1.5 text-right">Views</th>
             <th className="px-2.5 py-1.5 text-right">Likes</th>
@@ -132,7 +145,7 @@ export function ReelTable({ rows }: { rows: ReelRow[] }) {
           {rows.map((row) => (
             <tr key={row.id} className="border-t">
               <td className="px-2.5 py-1.5 whitespace-nowrap text-muted-foreground">{formatDate(row.date)}</td>
-              {rows.some((r) => r.pageName) && (
+              {showPage && (
                 <td className="px-2.5 py-1.5 whitespace-nowrap">
                   {row.pageName && (
                     <span className="inline-flex items-center gap-1.5">
@@ -149,15 +162,41 @@ export function ReelTable({ rows }: { rows: ReelRow[] }) {
               <td className="px-2.5 py-1.5 text-right">{row.shares?.toLocaleString() ?? '—'}</td>
               <td className="px-2.5 py-1.5 text-right">{row.saves?.toLocaleString() ?? '—'}</td>
               <td className="px-2.5 py-1.5">
-                {row.link && (
-                  <a href={row.link} target="_blank" rel="noreferrer" className="text-xs underline">
-                    link
-                  </a>
-                )}
+                <div className="flex items-center justify-end gap-2">
+                  {row.link && (
+                    <a href={row.link} target="_blank" rel="noreferrer" className="text-xs underline">
+                      link
+                    </a>
+                  )}
+                  {onDelete && (
+                    <button
+                      onClick={() => onDelete(row)}
+                      className="text-muted-foreground hover:text-destructive"
+                      aria-label="Delete reel"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
               </td>
             </tr>
           ))}
         </tbody>
+        {rows.length > 1 && (
+          <tfoot className="border-t bg-muted/30 text-xs font-medium">
+            <tr>
+              <td className="px-2.5 py-1.5 text-muted-foreground" colSpan={showPage ? 3 : 2}>
+                {rows.length} reels · total
+              </td>
+              <td className="px-2.5 py-1.5 text-right">{totals.reach.toLocaleString()}</td>
+              <td className="px-2.5 py-1.5 text-right">{totals.likes.toLocaleString()}</td>
+              <td className="px-2.5 py-1.5 text-right">{totals.comments.toLocaleString()}</td>
+              <td className="px-2.5 py-1.5 text-right">{totals.shares.toLocaleString()}</td>
+              <td className="px-2.5 py-1.5 text-right">{totals.saves.toLocaleString()}</td>
+              <td />
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
   )

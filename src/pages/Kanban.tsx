@@ -12,10 +12,9 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog'
 import { formatDate } from '@/lib/date'
-import { Plus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
 
 const COLUMNS: KanbanColumn[] = ['Idea', 'Script', 'Shoot', 'Edit', 'Upload']
 
@@ -31,37 +30,57 @@ export function Kanban() {
   const { state, update } = useAppState()
   const options = tagOptions(state)
   const [open, setOpen] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
 
-  const [form, setForm] = useState<{
-    title: string
-    column: KanbanColumn
-    tag: string
-    notes: string
-    targetDate: string
-  }>({ title: '', column: 'Idea', tag: options[0]?.value ?? '', notes: '', targetDate: '' })
+  const emptyForm = {
+    title: '',
+    column: 'Idea' as KanbanColumn,
+    tag: options[0]?.value ?? '',
+    notes: '',
+    targetDate: '',
+  }
+  const [form, setForm] = useState(emptyForm)
 
   function tagMeta(tag: string) {
     return options.find((o) => o.value === tag) ?? { label: tag, color: '#64748b' }
   }
 
-  function addCard() {
+  function openAdd() {
+    setEditingId(null)
+    setForm(emptyForm)
+    setOpen(true)
+  }
+
+  function openEdit(card: (typeof state.kanban)[number]) {
+    setEditingId(card.id)
+    setForm({
+      title: card.title,
+      column: card.column,
+      tag: card.tag,
+      notes: card.notes,
+      targetDate: card.targetDate ?? '',
+    })
+    setOpen(true)
+  }
+
+  function saveCard() {
     if (!form.title.trim()) return
+    const fields = {
+      title: form.title.trim(),
+      column: form.column,
+      tag: form.tag,
+      notes: form.notes,
+      targetDate: form.targetDate || undefined,
+    }
     update((d) => ({
       ...d,
-      kanban: [
-        ...d.kanban,
-        {
-          id: crypto.randomUUID(),
-          title: form.title.trim(),
-          column: form.column,
-          tag: form.tag,
-          notes: form.notes,
-          targetDate: form.targetDate || undefined,
-        },
-      ],
+      kanban: editingId
+        ? d.kanban.map((c) => (c.id === editingId ? { ...c, ...fields } : c))
+        : [...d.kanban, { id: crypto.randomUUID(), ...fields }],
     }))
-    setForm({ title: '', column: 'Idea', tag: options[0]?.value ?? '', notes: '', targetDate: '' })
+    setForm(emptyForm)
+    setEditingId(null)
     setOpen(false)
   }
 
@@ -80,13 +99,13 @@ export function Kanban() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Content Production Kanban</h1>
+        <Button onClick={openAdd}>
+          <Plus className="mr-1 h-4 w-4" /> Add Card
+        </Button>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button />}>
-            <Plus className="mr-1 h-4 w-4" /> Add Card
-          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>New Content Card</DialogTitle>
+              <DialogTitle>{editingId ? 'Edit Content Card' : 'New Content Card'}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <div className="space-y-1">
@@ -141,8 +160,8 @@ export function Kanban() {
                 <Label>Notes</Label>
                 <Textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} />
               </div>
-              <Button className="w-full" onClick={addCard}>
-                Add Card
+              <Button className="w-full" onClick={saveCard}>
+                {editingId ? 'Save Changes' : 'Add Card'}
               </Button>
             </div>
           </DialogContent>
@@ -165,20 +184,27 @@ export function Kanban() {
                 .filter((c) => c.column === col)
                 .map((card) => {
                   const meta = tagMeta(card.tag)
+                  const colIndex = COLUMNS.indexOf(card.column)
                   return (
                     <Card
                       key={card.id}
                       draggable
                       onDragStart={() => setDragId(card.id)}
-                      className="cursor-grab gap-2 py-3"
+                      className="gap-2 py-3"
                       style={{ borderLeft: `3px solid ${meta.color}` }}
                     >
                       <CardContent className="space-y-1.5 px-3">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-medium">{card.title}</span>
+                          <button
+                            onClick={() => openEdit(card)}
+                            className="flex-1 text-left text-sm font-medium hover:underline"
+                          >
+                            {card.title}
+                          </button>
                           <button
                             onClick={() => deleteCard(card.id)}
-                            className="text-muted-foreground hover:text-destructive"
+                            className="shrink-0 text-muted-foreground hover:text-destructive"
+                            aria-label="Delete card"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
@@ -193,6 +219,26 @@ export function Kanban() {
                         {card.targetDate && (
                           <p className="text-[11px] text-muted-foreground">{formatDate(card.targetDate)}</p>
                         )}
+                        {/* Touch devices never fire HTML5 drag events, so these
+                            arrows are the only way to move a card on mobile. */}
+                        <div className="flex items-center justify-between border-t pt-1.5">
+                          <button
+                            disabled={colIndex === 0}
+                            onClick={() => moveCard(card.id, COLUMNS[colIndex - 1])}
+                            className="rounded px-2 py-0.5 text-xs text-muted-foreground enabled:hover:bg-accent disabled:opacity-30"
+                            aria-label="Move left"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </button>
+                          <button
+                            disabled={colIndex === COLUMNS.length - 1}
+                            onClick={() => moveCard(card.id, COLUMNS[colIndex + 1])}
+                            className="rounded px-2 py-0.5 text-xs text-muted-foreground enabled:hover:bg-accent disabled:opacity-30"
+                            aria-label="Move right"
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
+                        </div>
                       </CardContent>
                     </Card>
                   )

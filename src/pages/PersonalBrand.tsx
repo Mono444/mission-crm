@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { FollowerHistory, latestCount } from '@/components/shared/FollowerHistory'
 import { daysBetween, formatDate, isInCurrentWeek, todayISO } from '@/lib/date'
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 
 export function PersonalBrand() {
   const { state, update } = useAppState()
@@ -77,10 +77,10 @@ export function PersonalBrand() {
           </div>
           <FollowerHistory
             entries={pb.followers}
-            onAdd={(entry) =>
+            onChange={(followers) =>
               update((d) => ({
                 ...d,
-                personalBrand: { ...d.personalBrand, followers: [...d.personalBrand.followers, entry] },
+                personalBrand: { ...d.personalBrand, followers },
               }))
             }
           />
@@ -145,9 +145,18 @@ export function PersonalBrand() {
                 {pillar.posts.length > 0 && (
                   <ul className="max-h-32 space-y-1 overflow-y-auto text-sm text-muted-foreground">
                     {pillar.posts.map((post) => (
-                      <li key={post.id} className="flex justify-between">
-                        <span className="text-foreground">{post.title}</span>
-                        <span>{formatDate(post.date)}</span>
+                      <li key={post.id} className="flex items-center justify-between gap-2">
+                        <span className="flex-1 text-foreground">{post.title}</span>
+                        <span className="shrink-0 text-xs">{formatDate(post.date)}</span>
+                        <button
+                          onClick={() =>
+                            patchPillar(pillar.id, { posts: pillar.posts.filter((p) => p.id !== post.id) })
+                          }
+                          className="shrink-0 text-muted-foreground hover:text-destructive"
+                          aria-label="Delete post idea"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
                       </li>
                     ))}
                   </ul>

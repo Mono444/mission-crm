@@ -1,22 +1,26 @@
-import { useParams, Navigate, Link } from 'react-router-dom'
+import { useState } from 'react'
+import { useParams, useNavigate, Navigate, Link } from 'react-router-dom'
 import { useAppState } from '@/state/AppStateContext'
 import type { ThemePage, ThemePageStatus } from '@/types'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { FollowerHistory } from '@/components/shared/FollowerHistory'
 import { ReelForm, ReelTable } from '@/components/shared/ReelLog'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
 
 const STATUSES: ThemePageStatus[] = ['Planning', 'Posting', 'Stable', 'Automated']
 
 export function ThemePageDetail() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const { state, update } = useAppState()
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const found = state.themePages.find((p) => p.id === id)
 
   if (!found) return <Navigate to="/theme-pages" replace />
@@ -148,7 +152,7 @@ export function ThemePageDetail() {
         <CardContent>
           <FollowerHistory
             entries={page.followers}
-            onAdd={(entry) => patch({ followers: [...page.followers, entry] })}
+            onChange={(followers) => patch({ followers })}
           />
         </CardContent>
       </Card>
@@ -159,7 +163,10 @@ export function ThemePageDetail() {
         </CardHeader>
         <CardContent className="space-y-3">
           <ReelForm onSubmit={(_, entry) => patch({ posts: [entry, ...page.posts] })} />
-          <ReelTable rows={page.posts} />
+          <ReelTable
+            rows={page.posts}
+            onDelete={(row) => patch({ posts: page.posts.filter((p) => p.id !== row.id) })}
+          />
         </CardContent>
       </Card>
 
@@ -169,6 +176,39 @@ export function ThemePageDetail() {
         </CardHeader>
         <CardContent>
           <Textarea rows={5} value={page.notes} onChange={(e) => patch({ notes: e.target.value })} />
+        </CardContent>
+      </Card>
+
+      <Card className="border-destructive/40">
+        <CardHeader>
+          <CardTitle className="text-destructive">Delete Page</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Permanently removes {page.name} along with its {page.followers.length} follower entr
+            {page.followers.length === 1 ? 'y' : 'ies'} and {page.posts.length} logged reel
+            {page.posts.length === 1 ? '' : 's'}. This cannot be undone.
+          </p>
+          {confirmDelete ? (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="destructive"
+                onClick={() => {
+                  update((d) => ({ ...d, themePages: d.themePages.filter((p) => p.id !== id) }))
+                  navigate('/theme-pages')
+                }}
+              >
+                Yes, delete permanently
+              </Button>
+              <Button variant="outline" onClick={() => setConfirmDelete(false)}>
+                Cancel
+              </Button>
+            </div>
+          ) : (
+            <Button variant="outline" onClick={() => setConfirmDelete(true)}>
+              <Trash2 className="mr-1 h-4 w-4" /> Delete this page
+            </Button>
+          )}
         </CardContent>
       </Card>
     </div>

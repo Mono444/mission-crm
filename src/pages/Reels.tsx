@@ -17,18 +17,27 @@ export function Reels() {
   const allRows: ReelRow[] = useMemo(
     () =>
       state.themePages
-        .flatMap((p) => p.posts.map((post) => ({ ...post, pageName: p.name, pageColor: p.color })))
+        .flatMap((p) => p.posts.map((post) => ({ ...post, pageId: p.id, pageName: p.name, pageColor: p.color })))
         .sort((a, b) => b.date.localeCompare(a.date)),
     [state.themePages],
   )
 
-  const visibleRows = filterPage === 'all' ? allRows : allRows.filter((r) => r.pageName === state.themePages.find((p) => p.id === filterPage)?.name)
+  const visibleRows = filterPage === 'all' ? allRows : allRows.filter((r) => r.pageId === filterPage)
 
   function addReel(pageId: string | null, entry: PostLogEntry) {
     if (!pageId) return
     update((d) => ({
       ...d,
       themePages: d.themePages.map((p) => (p.id === pageId ? { ...p, posts: [entry, ...p.posts] } : p)),
+    }))
+  }
+
+  function deleteReel(row: ReelRow) {
+    update((d) => ({
+      ...d,
+      themePages: d.themePages.map((p) =>
+        p.id === row.pageId ? { ...p, posts: p.posts.filter((post) => post.id !== row.id) } : p,
+      ),
     }))
   }
 
@@ -95,7 +104,7 @@ export function Reels() {
           </Select>
         </CardHeader>
         <CardContent>
-          <ReelTable rows={visibleRows} />
+          <ReelTable rows={visibleRows} onDelete={deleteReel} />
         </CardContent>
       </Card>
     </div>
